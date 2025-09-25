@@ -1,0 +1,229 @@
+<!--
+  Pokédex - Single-file web app (index.html)
+  Estilo alternativo: tema oscuro, tipografía distinta y cards con borde sutil.
+  Funcionalidad idéntica: paginación, búsqueda (busca en toda la Pokédex y salta a la página), abrir imagen en nueva pestaña.
+-->
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pokédex - Proyecto (Estilo alternativo)</title>
+  <style>
+    /* Estilo alternativo: oscuro, tipografía compacta, tarjetas con borde y hover suave */
+    :root{
+      --bg:#0b1020;
+      --panel:#0f1724;
+      --card:#111827;
+      --accent:#3b82f6;
+      --accent-2:#f97316;
+      --muted:#9aa6bf;
+      --glass: rgba(255,255,255,0.03);
+      --radius:10px;
+      --maxw:1100px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family: 'Segoe UI', Poppins, system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial;
+      background: radial-gradient(1200px 400px at 10% 10%, rgba(59,130,246,0.06), transparent),
+                  radial-gradient(800px 300px at 90% 90%, rgba(249,115,22,0.04), transparent),
+                  var(--bg);
+      color: #e6eef8;
+      display:flex; align-items:flex-start; justify-content:center; padding:28px;
+    }
+
+    .container{width:100%;max-width:var(--maxw)}
+    header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+    .title{
+      display:flex;gap:12px;align-items:center
+    }
+    .badge{
+      width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:flex;align-items:center;justify-content:center;font-weight:700;color:#061025;box-shadow:0 8px 30px rgba(59,130,246,0.12)
+    }
+    h1{font-size:1.2rem;margin:0;letter-spacing:0.2px}
+
+    .controls{display:flex;gap:12px;align-items:center}
+    .search{
+      background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border:1px solid rgba(255,255,255,0.03);
+      padding:8px 12px;border-radius:12px;display:flex;align-items:center;gap:8px;min-width:260px;backdrop-filter: blur(6px);
+    }
+    .search input{background:transparent;border:0;outline:0;color:var(--muted);font-size:0.95rem}
+    .search input::placeholder{color:#6b7280}
+
+    main{margin-top:6px}
+    .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+    @media(max-width:1000px){.grid{grid-template-columns:repeat(3,1fr)}}
+    @media(max-width:700px){.grid{grid-template-columns:repeat(2,1fr)}}
+    @media(max-width:420px){.grid{grid-template-columns:repeat(1,1fr)}}
+
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:var(--radius);
+      padding:12px; display:flex; flex-direction:column; align-items:center; gap:10px;
+      border:1px solid rgba(255,255,255,0.03);
+      transition: transform .18s cubic-bezier(.2,.9,.2,1), box-shadow .18s ease, border-color .18s ease;
+      box-shadow: 0 6px 20px rgba(2,6,23,0.6);
+    }
+    .card:hover{transform:translateY(-6px); border-color: rgba(59,130,246,0.22); box-shadow:0 14px 40px rgba(59,130,246,0.08)}
+
+    .poke-img{width:120px;height:120px;display:flex;align-items:center;justify-content:center;padding:8px;border-radius:8px;background:var(--glass);cursor:pointer}
+    .poke-img img{max-width:100%;max-height:100%;filter:drop-shadow(0 8px 20px rgba(2,6,23,0.8));}
+
+    .poke-name{font-weight:700;text-transform:capitalize;color:#eaf2ff}
+    .meta{font-size:0.85rem;color:var(--muted)}
+
+    .pagination{display:flex;gap:8px;align-items:center;justify-content:center;margin-top:18px}
+    .btn{background:transparent;color:var(--muted);border:1px solid rgba(255,255,255,0.04);padding:8px 12px;border-radius:10px;cursor:pointer}
+    .btn:disabled{opacity:.4;cursor:not-allowed}
+
+    footer{margin-top:20px;text-align:center;color:var(--muted);font-size:0.85rem}
+    .empty{padding:30px;text-align:center;color:var(--muted)}
+
+    /* small responsive tweaks */
+    @media(max-width:520px){
+      .search{min-width:160px}
+      h1{font-size:1rem}
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="title">
+        <div class="badge">PK</div>
+        <div>
+          <h1>Pokédex - Estilo alternativo</h1>
+          <div style="font-size:0.8rem;color:var(--muted)">Consumiendo pokeapi.co • Diseño distinto</div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="search" role="search">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" style="opacity:.8"><path d="M21 21l-4.35-4.35" stroke="white" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="11" cy="11" r="7" stroke="white" stroke-width="1.2" opacity="0.8"></circle></svg>
+          <input id="searchInput" type="text" placeholder="Buscar Pokémon (toda la Pokédex)" aria-label="Buscar Pokémon">
+        </div>
+        <div class="meta" id="pageInfo">Cargando...</div>
+      </div>
+    </header>
+
+    <main>
+      <section id="list" class="grid" aria-live="polite"></section>
+      <div id="empty" class="empty" style="display:none">No se encontraron Pokémon.</div>
+
+      <nav class="pagination" aria-label="Paginación">
+        <button id="prevBtn" class="btn">« Anterior</button>
+        <div id="pages" style="display:flex;gap:6px;align-items:center"></div>
+        <button id="nextBtn" class="btn">Siguiente »</button>
+      </nav>
+    </main>
+
+    <footer>
+      Proyecto para materia — Datos desde <a href="https://pokeapi.co" target="_blank" style="color:var(--accent)">PokeAPI</a>. Sube el archivo a GitHub para desplegar.
+    </footer>
+  </div>
+
+  <script>
+    // Lógica idéntica a la versión anterior (búsqueda global que salta de página)
+    const API_BASE = 'https://pokeapi.co/api/v2';
+    const PAGE_SIZE = 20;
+
+    let currentOffset = 0;
+    let totalCount = 0;
+    let currentPokemons = [];
+    let allPokemonList = [];
+
+    const listEl = document.getElementById('list');
+    const pageInfo = document.getElementById('pageInfo');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const pagesEl = document.getElementById('pages');
+    const emptyEl = document.getElementById('empty');
+    const searchInput = document.getElementById('searchInput');
+
+    document.addEventListener('DOMContentLoaded', async ()=>{
+      const data = await fetchJson(`${API_BASE}/pokemon?limit=100000&offset=0`);
+      if(data){ allPokemonList = data.results; totalCount = data.count; }
+      loadPage(currentOffset);
+      prevBtn.addEventListener('click', ()=>changePage(-1));
+      nextBtn.addEventListener('click', ()=>changePage(1));
+      searchInput.addEventListener('input', onSearch);
+    });
+
+    async function fetchJson(url){
+      try{ const res = await fetch(url); if(!res.ok) throw new Error('fetch error'); return await res.json(); }
+      catch(e){ console.error(e); return null; }
+    }
+
+    async function loadPage(offset){
+      pageInfo.textContent = 'Cargando...'; listEl.innerHTML = ''; emptyEl.style.display = 'none';
+      const listUrl = `${API_BASE}/pokemon?offset=${offset}&limit=${PAGE_SIZE}`;
+      const data = await fetchJson(listUrl);
+      if(!data){ pageInfo.textContent = 'Error'; return; }
+      const results = data.results;
+      try{
+        const details = await Promise.all(results.map(r=>fetchJson(r.url)));
+        currentPokemons = details.map(d=>({name:d.name,id:d.id,image:d.sprites?.other?.['official-artwork']?.front_default||d.sprites?.front_default||''}));
+      }catch(e){ currentPokemons = results.map(r=>({name:r.name,id:'',image:''})); }
+      renderCurrentPage(); renderPagination();
+    }
+
+    function renderCurrentPage(){
+      listEl.innerHTML = '';
+      if(currentPokemons.length===0){ emptyEl.style.display='block'; }
+      else{ emptyEl.style.display='none'; }
+      for(const p of currentPokemons){
+        const card=document.createElement('article');card.className='card';
+        const imgWrap=document.createElement('div');imgWrap.className='poke-img';
+        const img=document.createElement('img');img.alt=p.name; img.loading='lazy'; img.src=p.image || '';
+        img.addEventListener('click', ()=>{ if(p.image) window.open(p.image, '_blank', 'noopener'); });
+        imgWrap.appendChild(img);
+        const nameEl=document.createElement('div');nameEl.className='poke-name';nameEl.textContent=p.name;
+        const meta=document.createElement('div');meta.className='meta';meta.textContent=p.id?`#${p.id}`:'';
+        card.appendChild(imgWrap); card.appendChild(nameEl); card.appendChild(meta);
+        listEl.appendChild(card);
+      }
+      const start = currentOffset + 1; const end = Math.min(currentOffset + PAGE_SIZE, totalCount);
+      pageInfo.textContent = `Mostrando ${start}–${end} de ${totalCount}`;
+    }
+
+    function renderPagination(){
+      const totalPages = Math.ceil(totalCount / PAGE_SIZE);
+      const currentPage = Math.floor(currentOffset / PAGE_SIZE) + 1;
+      prevBtn.disabled = currentPage === 1; nextBtn.disabled = currentPage === totalPages;
+      pagesEl.innerHTML = '';
+      const createPageBtn = (num, active=false) => { const b=document.createElement('button'); b.className='btn'; b.textContent=num; if(active) b.style.fontWeight='700'; b.addEventListener('click', ()=>{ currentOffset=(num-1)*PAGE_SIZE; loadPage(currentOffset); }); return b; };
+      if(totalPages <= 7){ for(let i=1;i<=totalPages;i++) pagesEl.appendChild(createPageBtn(i, i===currentPage)); }
+      else{
+        const startPage = Math.max(1, currentPage-2); const endPage = Math.min(totalPages, currentPage+2);
+        if(startPage>1) pagesEl.appendChild(createPageBtn(1));
+        if(startPage>2){ const d=document.createElement('div'); d.textContent='...'; pagesEl.appendChild(d); }
+        for(let i=startPage;i<=endPage;i++) pagesEl.appendChild(createPageBtn(i, i===currentPage));
+        if(endPage < totalPages-1){ const d=document.createElement('div'); d.textContent='...'; pagesEl.appendChild(d); }
+        if(endPage < totalPages) pagesEl.appendChild(createPageBtn(totalPages));
+      }
+    }
+
+    function changePage(step){ const newOffset = currentOffset + step * PAGE_SIZE; if(newOffset < 0 || newOffset >= totalCount) return; currentOffset = newOffset; loadPage(currentOffset); }
+
+    function onSearch(){
+      const q = searchInput.value.trim().toLowerCase();
+      if(!q){ renderCurrentPage(); return; }
+      // Buscar coincidencias; si encuentra, saltar a la página del primer resultado
+      const match = allPokemonList.find(p => p.name.includes(q));
+      if(match){
+        const index = allPokemonList.indexOf(match);
+        const page = Math.floor(index / PAGE_SIZE);
+        currentOffset = page * PAGE_SIZE;
+        loadPage(currentOffset);
+      } else {
+        listEl.innerHTML = '';
+        emptyEl.style.display = 'block';
+        pageInfo.textContent = 'No encontrado';
+      }
+    }
+  </script>
+</body>
+</html>
